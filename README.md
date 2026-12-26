@@ -2,7 +2,7 @@
 
 # 腕报
 
-![Version 1.2.0](https://img.shields.io/badge/version-1.2.0-orange) ![License MIT](https://img.shields.io/badge/license-MIT-blue) ![Platform Xiaomi Vela](https://img.shields.io/badge/platform-Xiaomi%20Vela-lightgrey)
+![Version 1.2.1](https://img.shields.io/badge/version-1.2.1-orange) ![License MIT](https://img.shields.io/badge/license-MIT-blue) ![Platform Xiaomi Vela](https://img.shields.io/badge/platform-Xiaomi%20Vela-lightgrey)
 
 REDMI Watch 5 eSIM 上的 AI 资讯快应用（Xiaomi Vela）。只做两件事：看精选内容的概述，看 AI 产品的额度什么时候重置。
 
@@ -57,7 +57,7 @@ REDMI Watch 5 eSIM 上的 AI 资讯快应用（Xiaomi Vela）。只做两件事�
 ## 联网排查
 
 `src/common/net.js` 依次尝试四种取数据的方式（0 字节、1 文字、2 文件、3 下载器），成功的会被记住。响应被截断时保留前面完整的条目。
-都失败时，列表底部会显示一行代码，例如 `1.2.0 0:200gx5120~9000! 1:406`：
+都失败时，列表底部会显示一行代码，例如 `1.2.1 0:200gx5120~9000! 1:406`：
 方式编号、状态码、内容类型（g 压缩、gx 压缩且被截断、b 未压缩字节、s 文字、j 对象、n 空）、收到的长度、解压后的长度。
 
 ## 数据
