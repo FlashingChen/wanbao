@@ -1,0 +1,170 @@
+<template>
+  <list class="page">
+    <list-item type="head" class="{{cool ? 'head cool' : 'head hot'}}">
+      <div class="bar">
+        <text class="meta">{{meta}}</text>
+        <div class="size" onclick="resize">
+          <text class="{{cool ? 'chip chip-cool' : 'chip chip-hot'}}">{{big ? '标准' : '大字'}}</text>
+        </div>
+      </div>
+      <text class="title">{{title}}</text>
+    </list-item>
+    <list-item type="part" class="part" for="{{parts}}" tid="id">
+      <text class="sub" if="{{$item.head}}">{{$item.head}}</text>
+      <text class="time" if="{{$item.time}}">{{$item.time}}</text>
+      <text class="{{$item.lead ? (big ? 'text lead-big' : 'text lead') : (big ? 'text big' : 'text')}}">{{$item.text}}</text>
+    </list-item>
+    <list-item type="end" class="end"></list-item>
+  </list>
+</template>
+
+<script>
+export default {
+  private: {
+    cool: false,
+    big: false,
+    meta: '',
+    title: '',
+    parts: []
+  },
+
+  onInit() {
+    const store = this.$app.$def.store
+    const m = store.model
+    const now = Date.now()
+    const d = store.detail
+    this.big = !!store.prefs.big
+    if (!d) return
+    if (d.kind === 'news') {
+      const it = d.item
+      this.meta = [it.category, it.score ? it.score + ' 分' : '', m.shortStamp(it.at, now)].filter(Boolean).join('  ')
+      this.title = it.title
+      this.parts = m.paragraphs(it.summary || '这条内容暂时没有概述。')
+        .map((text, i) => ({ id: i, head: '', time: '', text, lead: i === 0 }))
+      return
+    }
+    this.cool = true
+    this.meta = '近 7 天'
+    this.title = d.name + ' 重置记录'
+    const log = m.logOf(d.item, now)
+    this.parts = log.length
+      ? log.map((e, i) => ({ id: i, head: e.head, time: e.time, text: e.text || '没有更多说明。', lead: i === 0 }))
+      : [{ id: 0, head: '', time: '', text: '近 7 天没有重置。', lead: true }]
+  },
+
+  resize() {
+    this.big = !this.big
+    this.$app.$def.store.setBig(this.big)
+  }
+}
+</script>
+
+<style>
+.page {
+  width: 432px;
+  height: 514px;
+  background-color: #000000;
+}
+.head {
+  width: 432px;
+  flex-direction: column;
+  padding-left: 38px;
+  padding-right: 32px;
+  padding-top: 24px;
+  padding-bottom: 26px;
+}
+.hot {
+  background-color: #FF6A45;
+}
+.cool {
+  background-color: #A9C1FF;
+}
+.bar {
+  width: 362px;
+  height: 72px;
+  align-items: center;
+}
+.size {
+  justify-content: flex-end;
+  width: 98px;
+  height: 72px;
+  align-items: center;
+}
+.chip {
+  width: 80px;
+  height: 48px;
+  font-size: 24px;
+  line-height: 48px;
+  font-weight: bold;
+  text-align: center;
+  background-color: #000000;
+}
+.chip-hot {
+  color: #FF6A45;
+}
+.chip-cool {
+  color: #A9C1FF;
+}
+.meta {
+  width: 254px;
+  margin-left: 10px;
+  lines: 1;
+  text-overflow: ellipsis;
+  font-size: 22px;
+  line-height: 34px;
+  color: #000000;
+}
+.title {
+  width: 362px;
+  margin-top: 4px;
+  font-size: 34px;
+  line-height: 45px;
+  font-weight: bold;
+  color: #000000;
+}
+.part {
+  width: 432px;
+  flex-direction: column;
+  padding-left: 38px;
+  padding-right: 32px;
+  padding-top: 24px;
+}
+.sub {
+  width: 362px;
+  font-size: 28px;
+  line-height: 38px;
+  font-weight: bold;
+  color: #A9C1FF;
+}
+.time {
+  width: 362px;
+  margin-bottom: 8px;
+  font-size: 24px;
+  line-height: 34px;
+  color: #A39E9B;
+}
+.text {
+  width: 362px;
+  font-size: 28px;
+  line-height: 42px;
+  color: #C9C5C2;
+}
+.lead {
+  font-size: 32px;
+  line-height: 48px;
+  color: #FFFFFF;
+}
+.big {
+  font-size: 36px;
+  line-height: 54px;
+}
+.lead-big {
+  font-size: 40px;
+  line-height: 58px;
+  color: #FFFFFF;
+}
+.end {
+  width: 432px;
+  height: 100px;
+}
+</style>

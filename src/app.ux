@@ -1,0 +1,8 @@
+<script>
+import store from './common/store.js'
+
+export default {
+  // 两个页面共用同一份代码和数据，不重复打包
+  store
+}
+</script>

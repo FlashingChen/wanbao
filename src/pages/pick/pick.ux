@@ -1,0 +1,95 @@
+<template>
+  <list class="page">
+    <list-item type="head" class="head">
+      <text class="title">选择产品</text>
+      <text class="hint">{{hint}}</text>
+    </list-item>
+    <list-item type="row" class="row" for="{{rows}}" tid="key" onclick="flip($idx)">
+      <text class="name" style="color: {{$item.on ? '#FFFFFF' : '#8F8B88'}}">{{$item.name}}</text>
+      <text class="{{$item.on ? 'state on' : 'state'}}">{{$item.on ? '显示' : '隐藏'}}</text>
+    </list-item>
+    <list-item type="end" class="end"></list-item>
+  </list>
+</template>
+
+<script>
+const HINT = '隐藏的产品不会联网'
+
+export default {
+  private: {
+    hint: HINT,
+    rows: []
+  },
+
+  onInit() {
+    const store = this.$app.$def.store
+    const on = store.shown()
+    this.rows = store.model.PRODUCTS.map(p => ({ key: p.key, name: p.name, on: on.indexOf(p.key) >= 0 }))
+  },
+
+  flip(i) {
+    const row = this.rows[i]
+    const done = this.$app.$def.store.toggle(row.key)
+    this.hint = done ? HINT : '至少保留一个产品'
+    if (done) row.on = !row.on
+  }
+}
+</script>
+
+<style>
+.page {
+  width: 432px;
+  height: 514px;
+  background-color: #000000;
+}
+.head {
+  width: 432px;
+  height: 154px;
+  flex-direction: column;
+  padding-left: 48px;
+  padding-right: 32px;
+  padding-top: 36px;
+  background-color: #A9C1FF;
+}
+.title {
+  font-size: 38px;
+  line-height: 50px;
+  font-weight: bold;
+  color: #000000;
+}
+.hint {
+  font-size: 24px;
+  line-height: 36px;
+  color: #000000;
+}
+.row {
+  width: 432px;
+  height: 92px;
+  align-items: center;
+  padding-left: 48px;
+  padding-right: 38px;
+}
+.name {
+  flex: 1;
+  font-size: 32px;
+  font-weight: bold;
+}
+.state {
+  width: 84px;
+  height: 48px;
+  font-size: 24px;
+  line-height: 48px;
+  font-weight: bold;
+  text-align: center;
+  color: #B5B9C2;
+  background-color: #2A2D33;
+}
+.on {
+  color: #000000;
+  background-color: #A9C1FF;
+}
+.end {
+  width: 432px;
+  height: 80px;
+}
+</style>

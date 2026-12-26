@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+build/
+dist/
+.temp_*/
+.tmp/
+tmp/
+coverage/
+
+# Signing material and local secrets
+sign/
+*.pem
+*.key
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example
+
+# Local system and editor files
+.DS_Store

@@ -1,0 +1,90 @@
+<template>
+  <list class="page">
+    <list-item type="head" class="head">
+      <text class="name">腕报</text>
+      <text class="slogan">AI 精选与重置监控</text>
+      <text class="slogan">版本 {{version}}</text>
+    </list-item>
+    <list-item type="part" class="part">
+      <text class="sub">开发者</text>
+      <text class="strong">Flashing 陈</text>
+    </list-item>
+    <list-item type="part" class="part">
+      <text class="sub">特别致谢</text>
+      <text class="strong">AI HOT</text>
+      <text class="text">感谢 aihot.news 提供精选内容和重置监控的数据。</text>
+    </list-item>
+    <list-item type="part" class="part">
+      <text class="sub">说明</text>
+      <text class="text">这是个人制作的非官方客户端，和 AI HOT、小米以及各产品厂商无关。内容版权归原作者所有。</text>
+    </list-item>
+    <list-item type="end" class="end"></list-item>
+  </list>
+</template>
+
+<script>
+export default {
+  private: { version: '' },
+
+  onInit() {
+    this.version = this.$app.$def.store.version
+  }
+}
+</script>
+
+<style>
+.page {
+  width: 432px;
+  height: 514px;
+  background-color: #000000;
+}
+.head {
+  width: 432px;
+  flex-direction: column;
+  padding-left: 48px;
+  padding-right: 32px;
+  padding-top: 40px;
+  padding-bottom: 28px;
+  background-color: #FF6A45;
+}
+.name {
+  margin-bottom: 8px;
+  font-size: 76px;
+  line-height: 92px;
+  font-weight: bold;
+  color: #000000;
+}
+.slogan {
+  font-size: 26px;
+  line-height: 36px;
+  color: #000000;
+}
+.part {
+  width: 432px;
+  flex-direction: column;
+  padding-left: 48px;
+  padding-right: 32px;
+  padding-top: 28px;
+}
+.sub {
+  font-size: 24px;
+  line-height: 34px;
+  color: #A39E9B;
+}
+.strong {
+  font-size: 34px;
+  line-height: 48px;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+.text {
+  width: 344px;
+  font-size: 28px;
+  line-height: 42px;
+  color: #C9C5C2;
+}
+.end {
+  width: 432px;
+  height: 100px;
+}
+</style>

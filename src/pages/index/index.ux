@@ -1,0 +1,669 @@
+<template>
+  <div class="page">
+    <list class="page" if="{{tab === 0}}">
+      <list-item type="hot" class="hero hot" onclick="openNews(top.i)">
+        <div class="tabs">
+          <text class="tab on">精选</text>
+          <text class="tab hot-off" onclick="show(1)">重置</text>
+        </div>
+        <text class="headline">{{top.title}}</text>
+        <div class="base">
+          <text class="big">{{top.score}}</text>
+          <div class="aside">
+            <text class="aside-text">{{top.meta}}</text>
+            <text class="aside-text">{{top.at}}</text>
+          </div>
+        </div>
+      </list-item>
+      <list-item type="news" class="story" for="{{news}}" tid="id" onclick="openNews($item.i)">
+        <text class="score" style="color: {{$item.color}}">{{$item.score}}</text>
+        <div class="words">
+          <text class="title" style="color: {{$item.ink}}">{{$item.title}}</text>
+          <text class="gray">{{$item.meta}}</text>
+        </div>
+      </list-item>
+      <list-item type="more" class="foot" if="{{more}}" onclick="turn">
+        <text class="more">{{more}}</text>
+      </list-item>
+      <list-item type="note" class="foot" if="{{note}}" onclick="refresh">
+        <text class="gray">{{note}}</text>
+        <text class="gray" if="{{kept}}">{{kept}}</text>
+      </list-item>
+      <list-item type="diag" class="diag" if="{{diag}}">
+        <text class="diag-text">{{diag}}</text>
+      </list-item>
+      <list-item type="about" class="about" onclick="about">
+        <text class="about-text">关于腕报</text>
+      </list-item>
+    </list>
+    <list class="page" if="{{tab === 1}}">
+      <list-item type="cool" class="hero cool" onclick="openReset(top.i)">
+        <div class="tabs">
+          <text class="tab cool-off" onclick="show(0)">精选</text>
+          <text class="tab on">重置</text>
+        </div>
+        <text class="lead">{{top.title}}</text>
+        <div class="count">
+          <text class="huge">{{top.n}}</text>
+          <text class="unit">{{top.unit}}</text>
+        </div>
+        <text class="caption">{{top.meta}}</text>
+        <div class="track" if="{{top.width}}">
+          <div style="width: {{top.left}}px"></div>
+          <div class="window" style="width: {{top.width}}px"></div>
+        </div>
+        <div class="ends" if="{{top.width}}">
+          <text class="end">现在</text>
+          <text class="end">{{top.end}}</text>
+        </div>
+      </list-item>
+      <list-item type="reset" class="product" for="{{resets}}" tid="id" onclick="openReset($item.i)">
+        <div class="pair">
+          <text class="name">{{$item.name}}</text>
+          <text class="ago">{{$item.ago}}</text>
+        </div>
+        <div class="rail">
+          <div class="past" style="width: {{$item.mark}}px"></div>
+          <div class="{{$item.has ? 'pin' : 'nopin'}}"></div>
+        </div>
+        <text class="gray">{{$item.meta}}</text>
+      </list-item>
+      <list-item type="pick" class="foot" onclick="choose">
+        <text class="choose">选择产品</text>
+      </list-item>
+      <list-item type="note" class="foot" if="{{note}}" onclick="refresh">
+        <text class="gray">{{note}}</text>
+        <text class="gray" if="{{kept}}">{{kept}}</text>
+      </list-item>
+      <list-item type="diag" class="diag" if="{{diag}}">
+        <text class="diag-text">{{diag}}</text>
+      </list-item>
+      <list-item type="about" class="about" onclick="about">
+        <text class="about-text">关于腕报</text>
+      </list-item>
+    </list>
+  </div>
+</template>
+
+<script>
+import router from '@system.router'
+
+const FIRST = 3
+const RULER = 356
+const RAIL = 340
+const READ_INK = '#8F8B88'
+
+function heat(score, read) {
+  if (read) return '#7A7673'
+  return score >= 80 ? '#FF6A45' : score >= 70 ? '#FFB59E' : '#A39E9B'
+}
+
+export default {
+  private: {
+    tab: 0,
+    top: { id: '', i: -1, title: '正在读取…', score: '', meta: '', n: '', unit: '', at: '', end: '', left: 0, width: 0 },
+    news: [],
+    resets: [],
+    note: '',
+    kept: '',
+    diag: '',
+    more: ''
+  },
+
+  onInit() {
+    this.store = this.$app.$def.store
+    this.alive = true
+    this.visible = true
+    this.opening = false
+    this.loading = false
+    this.error = ''
+    this.store.init(() => {
+      if (!this.alive) return
+      this.fillNews()
+      this.auto()
+    })
+  },
+
+  onShow() {
+    this.opening = false
+    if (this.visible) return
+    this.visible = true
+    this.dim()
+    if (this.picking) {
+      this.picking = false
+      this.fillResets()
+    }
+    this.auto()
+  },
+
+  // 看完返回时只改这一条的颜色，不重画列表，滚动位置不变
+  dim() {
+    const id = this.seen
+    this.seen = ''
+    if (!id || this.tab !== 0) return
+    if (this.top.id === id) {
+      if (this.top.meta.indexOf('已看') < 0) this.top.meta = '已看 · ' + this.top.meta.replace('最新 · ', '')
+      return
+    }
+    for (let i = 0; i < this.news.length; i++) {
+      if (this.news[i].id !== id) continue
+      this.news[i].color = heat(0, true)
+      this.news[i].ink = READ_INK
+      return
+    }
+  },
+
+  onHide() {
+    this.visible = false
+  },
+
+  onDestroy() {
+    this.alive = false
+    this.visible = false
+    clearTimeout(this.timer)
+  },
+
+  show(tab) {
+    if (tab === this.tab) return
+    clearTimeout(this.timer)
+    this.error = ''
+    this.diag = ''
+    // 只保留当前这一栏的节点，另一栏整个销毁
+    if (tab === 0) {
+      this.resets = []
+      this.fillNews()
+    } else {
+      this.news = []
+      this.more = ''
+      this.fillResets()
+    }
+    this.tab = tab
+    this.auto()
+  },
+
+  section() {
+    return this.tab === 0 ? 'news' : 'resets'
+  },
+
+  // 十分钟内的数据直接用缓存，不联网
+  auto() {
+    if (this.tab === 0 && !this.store.news.latest) return this.foot()
+    if (this.store.stale(this.section())) this.load('')
+    else this.foot()
+  },
+
+  refresh() {
+    // 从旧页回来：先显示本地存的最新一页，断网也回得来
+    if (this.tab === 0 && !this.store.news.latest) {
+      if (this.loading) return
+      this.error = ''
+      this.store.restore(() => {
+        if (!this.alive || this.tab !== 0) return
+        this.fillNews()
+        this.auto()
+      })
+      return
+    }
+    if (!this.error && this.store.coolingDown(this.section())) {
+      this.note = '已是最新'
+      return
+    }
+    this.load('')
+  },
+
+  turn() {
+    this.load(this.store.news.next)
+  },
+
+  load(cursor) {
+    if (this.loading) return
+    this.loading = true
+    this.error = ''
+    this.diag = ''
+    this.note = '正在更新…'
+    this.kept = ''
+    if (this.tab === 0) {
+      const started = this.store.loadNews(cursor, err => {
+        this.loading = false
+        if (!this.alive) return
+        if (this.tab !== 0) return this.auto()
+        this.error = err || ''
+        if (!err || !this.store.news.list.length) this.fillNews()
+        this.foot()
+      })
+      if (!started) this.retry()
+      return
+    }
+    this.store.loadResets(
+      () => this.alive && this.visible && this.tab === 1,
+      () => this.fillResets(),
+      (err, stopped) => {
+        this.loading = false
+        if (!this.alive || !this.visible) return
+        if (stopped || this.tab !== 1) return this.auto()
+        this.error = err || ''
+        this.fillResets()
+        if (!err && this.store.stale('resets')) return this.auto()
+        this.foot()
+      }
+    )
+  },
+
+  // 上一个请求还没结束，稍等再试
+  retry() {
+    this.loading = false
+    clearTimeout(this.timer)
+    this.timer = setTimeout(() => {
+      if (this.alive && this.visible) this.auto()
+    }, 500)
+  },
+
+  foot() {
+    const data = this.store[this.section()]
+    this.diag = this.error ? this.store.trace : ''
+    this.kept = this.error && data.at && (this.top.i >= 0 || this.top.n) ? '正在看 ' + this.store.model.stamp(data.at, Date.now()) + ' 的缓存' : ''
+    if (this.top.i < 0 && !this.top.n) this.note = ''
+    else if (this.error) this.note = this.error + '，点按重试'
+    else if (this.tab === 0 && !data.latest) this.note = '回到最新'
+    else this.note = this.store.model.stamp(data.at, Date.now()) + ' 更新'
+  },
+
+  blank(title, meta) {
+    return { id: '', i: -1, title, score: '', meta, n: '', unit: '', at: '', end: '', left: 0, width: 0 }
+  },
+
+  // 接口按时间从新到旧排，第一条占满首屏。先画一屏，下一拍再补剩下的
+  fillNews() {
+    clearTimeout(this.timer)
+    const now = Date.now()
+    const list = this.store.news.list
+    this.more = ''
+    if (!list.length) {
+      this.news = []
+      this.top = this.blank(this.error || '正在读取…', this.error ? '点按重试' : '')
+      return
+    }
+    const view = i => {
+      const it = list[i]
+      const read = this.store.isRead(it.title)
+      return { id: this.store.news.at + '-' + i, i, title: it.title, score: it.score || '–', color: heat(it.score, read), ink: read ? READ_INK : '#FFFFFF', read, source: it.source, meta: (it.source.length > 10 ? it.source.slice(0, 9) + '…' : it.source) + '  ' + this.store.model.shortStamp(it.at, now) }
+    }
+    const top = view(0)
+    top.meta = (top.read ? '已看 · ' : this.store.news.latest ? '最新 · ' : '') + this.store.model.shortStamp(list[0].at, now)
+    top.at = top.source
+    this.top = top
+    const rows = []
+    for (let i = 1; i < list.length; i++) rows.push(view(i))
+    this.news = rows.slice(0, FIRST)
+    this.timer = setTimeout(() => {
+      if (!this.alive || this.tab !== 0) return
+      for (let i = FIRST; i < rows.length; i++) this.news.push(rows[i])
+      this.more = this.store.news.next ? '更早的 10 条' : ''
+    }, 80)
+  },
+
+  // 最近要到来的重置占首屏；都没有预告时，换成最近发生的一次
+  fillResets() {
+    const m = this.store.model
+    const now = Date.now()
+    const rows = this.store.resets.rows
+    let best = -1
+    let lead = null
+    const shown = this.store.shown()
+    const picks = m.PRODUCTS.map((p, i) => {
+      if (shown.indexOf(p.key) < 0) return null
+      const e = m.pick(rows[p.key], now)
+      if (!e) return null
+      const ahead = m.isAhead(e, now)
+      const leadAhead = lead && m.isAhead(lead, now)
+      const better = !lead || (ahead && !leadAhead) ||
+        (ahead && leadAhead && (e.to || Infinity) < (lead.to || Infinity)) ||
+        (!ahead && !leadAhead && e.at > lead.at)
+      if (better) {
+        best = i
+        lead = e
+      }
+      return e
+    })
+    if (lead) {
+      this.top = this.heroOf(best, lead, now)
+    } else if (shown.every(k => rows[k])) {
+      this.top = this.blank('近 7 天没有重置', '有预告时会显示在这里')
+      this.top.n = '0'
+      this.top.unit = '次'
+    } else {
+      this.top = this.blank(this.error || '正在读取…', this.error ? '点按重试' : '')
+    }
+    const list = []
+    for (let i = 0; i < picks.length; i++) if (i !== best && shown.indexOf(m.PRODUCTS[i].key) >= 0) list.push(this.rowOf(i, picks[i], now))
+    this.resets = list
+  },
+
+  heroOf(i, e, now) {
+    const m = this.store.model
+    const ahead = m.isAhead(e, now)
+    const hero = this.blank(m.PRODUCTS[i].name + ' ' + m.labelOf(e, now), m.timeOf(e, now))
+    hero.i = i
+    if (ahead && (!e.to || e.from <= now)) {
+      hero.n = e.to ? '现在' : '待定'
+    } else {
+      const d = m.distance(ahead ? e.from : e.at, now)
+      hero.n = d.n
+      hero.unit = d.unit
+    }
+    if (ahead && e.to) {
+      const r = m.ruler(e, now, RULER)
+      hero.left = r.left
+      hero.width = r.width
+      hero.end = r.end
+    }
+    return hero
+  },
+
+  rowOf(i, e, now) {
+    const m = this.store.model
+    const p = m.PRODUCTS[i]
+    const data = this.store.resets.rows[p.key]
+    const row = { id: p.key, i, name: p.name, ago: '', mark: 0, has: false, meta: '' }
+    if (!data) {
+      row.meta = this.error ? '没有读到' : '等待读取'
+    } else if (!e) {
+      row.meta = '近 7 天没有重置'
+    } else {
+      const ahead = m.isAhead(e, now)
+      const d = m.distance(ahead ? e.to || now : e.at, now)
+      row.ago = ahead && !e.to ? '待定' : d.n + ' ' + d.unit
+      row.mark = ahead ? RAIL : m.pastMark(e.at, now, RAIL)
+      row.has = true
+      row.meta = m.labelOf(e, now) + '  ' + m.timeOf(e, now)
+    }
+    if (data && !data.ok) row.meta = '监控异常，可能滞后'
+    return row
+  },
+
+  open(detail) {
+    if (this.opening) return
+    this.opening = true
+    this.store.detail = detail
+    router.push({ uri: '/pages/detail' })
+  },
+
+  openNews(i) {
+    const it = this.store.news.list[i]
+    if (!it) return this.refresh()
+    if (this.opening) return
+    this.seen = this.store.news.at + '-' + i
+    this.open({ kind: 'news', item: it })
+    this.store.markRead(it.title)
+  },
+
+  choose() {
+    if (this.opening) return
+    this.opening = true
+    this.picking = true
+    router.push({ uri: '/pages/pick' })
+  },
+
+  about() {
+    if (this.opening) return
+    this.opening = true
+    router.push({ uri: '/pages/about' })
+  },
+
+  openReset(i) {
+    const p = this.store.model.PRODUCTS[i]
+    const data = p && this.store.resets.rows[p.key]
+    if (data) this.open({ kind: 'reset', name: p.name, item: data })
+    else this.refresh()
+  }
+}
+</script>
+
+<style>
+.page {
+  width: 432px;
+  height: 514px;
+  background-color: #000000;
+}
+.hero {
+  width: 432px;
+  height: 420px;
+  flex-direction: column;
+  padding-left: 38px;
+  padding-right: 32px;
+}
+.hot {
+  background-color: #FF6A45;
+}
+.cool {
+  background-color: #A9C1FF;
+}
+.tabs {
+  width: 362px;
+  height: 92px;
+  padding-left: 6px;
+  padding-top: 18px;
+}
+.tab {
+  width: 100px;
+  height: 74px;
+  font-size: 32px;
+  line-height: 74px;
+  color: #000000;
+}
+.on {
+  font-weight: bold;
+}
+.hot-off {
+  color: #6B1F0B;
+}
+.cool-off {
+  color: #33477D;
+}
+.headline {
+  width: 362px;
+  height: 200px;
+  font-size: 38px;
+  line-height: 50px;
+  font-weight: bold;
+  lines: 4;
+  text-overflow: ellipsis;
+  color: #000000;
+}
+.base {
+  width: 362px;
+  height: 104px;
+  margin-top: 10px;
+  align-items: center;
+}
+.big {
+  margin-right: 18px;
+  font-size: 88px;
+  line-height: 104px;
+  font-weight: bold;
+  color: #000000;
+}
+.aside {
+  flex-direction: column;
+}
+.aside-text {
+  width: 230px;
+  lines: 1;
+  text-overflow: ellipsis;
+  font-size: 24px;
+  line-height: 32px;
+  color: #4A1306;
+}
+.story {
+  width: 432px;
+  padding-left: 32px;
+  padding-right: 28px;
+  padding-top: 26px;
+}
+.score {
+  width: 76px;
+  font-size: 44px;
+  line-height: 44px;
+  font-weight: bold;
+}
+.words {
+  width: 296px;
+  flex-direction: column;
+}
+.title {
+  width: 296px;
+  font-size: 28px;
+  line-height: 38px;
+  lines: 3;
+  text-overflow: ellipsis;
+  color: #FFFFFF;
+}
+.gray {
+  margin-top: 6px;
+  font-size: 24px;
+  line-height: 32px;
+  color: #A39E9B;
+}
+.lead {
+  width: 362px;
+  font-size: 34px;
+  line-height: 46px;
+  font-weight: bold;
+  lines: 2;
+  text-overflow: ellipsis;
+  color: #000000;
+}
+.count {
+  width: 362px;
+  height: 150px;
+  align-items: flex-end;
+}
+.huge {
+  margin-right: 14px;
+  font-size: 146px;
+  line-height: 150px;
+  font-weight: bold;
+  color: #000000;
+}
+.unit {
+  margin-bottom: 22px;
+  font-size: 38px;
+  line-height: 48px;
+  font-weight: bold;
+  color: #000000;
+}
+.track {
+  width: 356px;
+  height: 14px;
+  margin-top: 14px;
+  background-color: #7F9AE0;
+}
+.window {
+  height: 14px;
+  background-color: #000000;
+}
+.caption {
+  font-size: 28px;
+  line-height: 38px;
+  color: #000000;
+}
+.ends {
+  width: 356px;
+  height: 32px;
+  margin-top: 6px;
+  justify-content: space-between;
+}
+.end {
+  font-size: 22px;
+  line-height: 32px;
+  color: #2A3B6B;
+}
+.product {
+  width: 432px;
+  flex-direction: column;
+  padding-left: 38px;
+  padding-right: 38px;
+  padding-top: 26px;
+}
+.pair {
+  width: 356px;
+  height: 44px;
+  align-items: center;
+}
+.name {
+  flex: 1;
+  font-size: 32px;
+  font-weight: bold;
+  color: #FFFFFF;
+}
+.ago {
+  font-size: 30px;
+  color: #A9C1FF;
+}
+.rail {
+  width: 356px;
+  height: 16px;
+  margin-top: 8px;
+  align-items: center;
+}
+.past {
+  height: 2px;
+  background-color: #5F6470;
+}
+.pin {
+  width: 16px;
+  height: 16px;
+  background-color: #A9C1FF;
+}
+.nopin {
+  width: 356px;
+  height: 2px;
+  background-color: #33363D;
+}
+.foot {
+  width: 432px;
+  height: 100px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.diag {
+  padding-top: 6px;
+  width: 432px;
+  padding-left: 56px;
+  padding-right: 56px;
+  padding-bottom: 20px;
+}
+.diag-text {
+  width: 320px;
+  font-size: 22px;
+  line-height: 30px;
+  text-align: center;
+  color: #A39E9B;
+}
+.about {
+  width: 432px;
+  height: 130px;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+}
+.about-text {
+  width: 220px;
+  height: 72px;
+  font-size: 26px;
+  line-height: 72px;
+  text-align: center;
+  color: #A39E9B;
+}
+.choose {
+  font-size: 30px;
+  font-weight: bold;
+  color: #A9C1FF;
+}
+.more {
+  font-size: 30px;
+  font-weight: bold;
+  color: #FF6A45;
+}
+</style>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>腕报 demo</title>
+<meta name="claude:search" content="智能手表应用的可点击原型。左侧是手表屏幕，可以浏览 AI 资讯精选、打开概述，并切换到额度重置监控。右侧可以模拟网络正常、很慢和断网。橙色代表精选，浅蓝代表重置。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap">
+<style>
+:root{--bg:#E9EAED;--ink:#17181B;--soft:#55585F;--line:#C9CBD1}
+@media (prefers-color-scheme:dark){:root{--bg:#1B1C20;--ink:#F1F1F3;--soft:#A9ACB4;--line:#3A3C43}}
+:root[data-theme=light]{--bg:#E9EAED;--ink:#17181B;--soft:#55585F;--line:#C9CBD1}
+:root[data-theme=dark]{--bg:#1B1C20;--ink:#F1F1F3;--soft:#A9ACB4;--line:#3A3C43}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:'MiSans','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:40px 64px;padding:32px 16px}
+.watch{padding:16px;border-radius:102px;background:#0A0A0B;box-shadow:0 0 0 5px #55585F;flex:none;zoom:var(--z,1)}
+.screen{position:relative;width:432px;height:514px;border-radius:86px;overflow:hidden;background:#000}
+.side{max-width:300px}
+h1{font-size:24px;line-height:1.4;margin:0 0 8px}
+p{margin:0 0 20px;font-size:15px;line-height:1.7;color:var(--soft)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.ctl button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl button:focus-visible{outline:3px solid #6E8FF0;outline-offset:2px}
+@media (max-width:520px){:root{--z:.72}.side{max-width:340px}}
+/* 按 Vela 的默认规则还原：flex 布局、没有外部样式 */
+.v-page{position:absolute;inset:0}.v-page[hidden]{display:none}
+.v{display:flex;box-sizing:border-box;border:0;margin:0;padding:0;background:none;font:inherit;text-align:left;color:inherit;flex-shrink:0;align-items:stretch}
+.v-text{display:block;font-size:30px;white-space:pre-line;overflow-wrap:break-word;flex-shrink:1}
+.v-list{flex-direction:column;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+.v-list::-webkit-scrollbar{display:none}
+button.v{cursor:pointer}button.v:focus-visible{outline:4px solid #fff;outline-offset:-4px}
+</style>
+</head>
+<body>
+<div class="watch"><div class="screen" id="screen"></div></div>
+<div class="side">
+<h1>腕报 demo</h1>
+<p>点标题看概述，点“重置”切换。用滚轮滚屏，触屏可以直接滑。返回用下面的按钮，手表上是右滑。</p>
+<div class="ctl"><button id="back">返回上一页</button></div>
+<p style="margin-bottom:8px">网络状态</p>
+<div class="ctl" id="net"><button data-n="ok" aria-pressed="true">正常</button><button data-n="slow" aria-pressed="false">很慢</button><button data-n="off" aria-pressed="false">断网</button></div>
+<p>这里的文章和重置时间都是虚构的示例。手表上显示的是 AI HOT 的实时数据。</p>
+</div>
+<script>/*DATA*/</script>
+<script>/*RUNTIME*/</script>
+<script>
+const BUILD = /*BUILD*/;
+let net = 'ok', host
+const started = Date.now()
+class DemoDate extends Date { static now() { return DEMO.now + (Date.now() - started) } }
+function boot() {
+  const files = {}
+  const screen = document.getElementById('screen'); screen.replaceChildren()
+  host = VelaHost(screen, BUILD, {
+    Date: DemoDate,
+    'system.router': {},
+    'system.file': { delete() {}, readText: o => setTimeout(() => o.uri in files ? o.success({ text: files[o.uri] }) : o.fail('', 301)), writeText: o => { files[o.uri] = o.text } },
+    'system.request': { download: o => setTimeout(() => o.fail('', 1000)) },
+    'system.fetch': { fetch(o) {
+      const mode = net
+      setTimeout(() => {
+        if (mode === 'off') return o.fail('', 0)
+        const m = o.url.match(/v1\/(.+?)-resets/)
+        o.success({ code: 200, data: JSON.stringify(m ? DEMO.resets[m[1]] : /cursor=/.test(o.url) ? { page: {}, items: DEMO.items.items.slice(4).map(x => ({ ...x, title: '更早 · ' + x.title })) } : DEMO.items) })
+      }, mode === 'slow' ? 2500 : 60)
+    } }
+  })
+  window.host = host
+}
+document.getElementById('back').addEventListener('click', () => host.back())
+document.getElementById('net').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return
+  net = b.dataset.n
+  for (const x of e.currentTarget.children) x.setAttribute('aria-pressed', x === b)
+  boot()
+})
+let sx = 0
+const scr = document.getElementById('screen')
+scr.addEventListener('touchstart', e => { sx = e.touches[0].clientX }, { passive: true })
+scr.addEventListener('touchend', e => { if (e.changedTouches[0].clientX - sx > 90) host.back() })
+boot()
+</script>
+</body>
+</html>

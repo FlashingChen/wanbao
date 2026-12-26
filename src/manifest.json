@@ -1,0 +1,26 @@
+{
+  "package": "com.flashingchen.wanbao",
+  "name": "腕报",
+  "versionName": "1.2.0",
+  "versionCode": 4,
+  "minPlatformVersion": 1200,
+  "icon": "/common/logo.png",
+  "deviceTypeList": ["watch"],
+  "features": [
+    { "name": "system.router" },
+    { "name": "system.fetch" },
+    { "name": "system.request" },
+    { "name": "system.file" }
+  ],
+  "config": { "logLevel": "error", "designWidth": 432 },
+  "router": {
+    "entry": "pages/index",
+    "pages": {
+      "pages/index": { "component": "index" },
+      "pages/detail": { "component": "detail" },
+      "pages/pick": { "component": "pick" },
+      "pages/about": { "component": "about" }
+    }
+  },
+  "display": { "backgroundColor": "#000000" }
+}
