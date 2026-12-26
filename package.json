@@ -1,6 +1,6 @@
 {
   "name": "wanbao",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "private": true,
   "license": "MIT",
   "description": "腕报：AI 精选与额度重置监控，面向 REDMI Watch 5 eSIM 的 Xiaomi Vela 快应用",
