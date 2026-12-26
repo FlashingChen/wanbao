@@ -7,7 +7,11 @@
     </list-item>
     <list-item type="part" class="part">
       <text class="sub">开发者</text>
-      <text class="strong">陈宇夏</text>
+      <text class="text">陈宇夏 · 老陈爱刷机 · 老陈是小登</text>
+    </list-item>
+    <list-item type="part" class="part">
+      <text class="sub">开源地址</text>
+      <text class="link">github.com/FlashingChen/wanbao</text>
     </list-item>
     <list-item type="part" class="part">
       <text class="sub">特别致谢</text>
@@ -81,6 +85,12 @@ export default {
   width: 344px;
   font-size: 28px;
   line-height: 42px;
+  color: #C9C5C2;
+}
+.link {
+  width: 352px;
+  font-size: 19px;
+  line-height: 32px;
   color: #C9C5C2;
 }
 .end {
