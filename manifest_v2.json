@@ -3,13 +3,32 @@
     "id": "com.flashingchen.wanbao",
     "restype": "quick_app",
     "name": "腕报",
-    "description": "为 REDMI Watch 5 eSIM 打造的 AI 资讯与额度重置监控快应用，支持离线缓存和大字阅读。",
-    "preview": ["docs/read.png", "docs/reset.png", "docs/cache.png"],
-    "icon": "docs/icon.png",
+    "description": "为 REDMI Watch 5 eSIM 打造的 AI 资讯与额度重置监控快应用，支持离线缓存和大字阅读。 安装包大小约 62 KB。",
+    "preview": [
+      "docs/read.png",
+      "docs/reset.png",
+      "docs/cache.png"
+    ],
+    "icon": "src/common/logo.png",
     "cover": "docs/cover.png",
-    "author": [{"name": "陈宇夏"}]
+    "author": [
+      {
+        "name": "陈宇夏"
+      }
+    ]
   },
-  "links": [{"icon": "github-logo", "title": "开源仓库", "url": "https://github.com/FlashingChen/wanbao"}],
-  "downloads": {"xmrw5xring": {"version": "1.2.1", "file_name": "astrobox/wanbao-v1.2.1.rpk"}},
+  "links": [
+    {
+      "icon": "github-logo",
+      "title": "开源仓库",
+      "url": "https://github.com/FlashingChen/wanbao"
+    }
+  ],
+  "downloads": {
+    "xmrw5xring": {
+      "version": "1.2.2",
+      "file_name": "astrobox/wanbao-v1.2.2.rpk"
+    }
+  },
   "ext": {}
 }
