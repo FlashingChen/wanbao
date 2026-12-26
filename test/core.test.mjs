@@ -111,7 +111,7 @@ test('被限流、断网、超时、坏数据都给出提示', async () => {
     globalThis.net = o => { calls++; net(o) }
     assert.equal(await run(store, 'resets'), want)
     assert.equal(calls, max)
-    assert.match(store.trace, /^1\.2\.1 0:/)
+    assert.match(store.trace, /^1\.2\.2 0:/)
     assert.equal(await run(store, 'news'), want)
   }
 })

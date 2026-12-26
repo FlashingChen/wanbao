@@ -5,7 +5,7 @@ import * as model from './model.js'
 const API = 'https://aihot.news/api/v1/'
 const FRESH = 10 * 60000
 const COOLDOWN = 60000
-const VERSION = '1.2.1'
+const VERSION = '1.2.2'
 
 // 普通变量，不进页面的响应式数据：界面只拿它需要显示的那几行
 const READ_MAX = 80
