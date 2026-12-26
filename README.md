@@ -6,8 +6,6 @@
 
 REDMI Watch 5 eSIM 上的 AI 资讯快应用（Xiaomi Vela）。只做两件事：看精选内容的概述，看 AI 产品的额度什么时候重置。
 
-开发者：Flashing 陈
-
 ## 界面
 
 | 阅读与大字 | 轻量设计 |
